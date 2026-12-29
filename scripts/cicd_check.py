@@ -19,6 +19,7 @@ Exit code: 0 both pass or do not apply, 1 a control fails, 2 the project is not 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -136,7 +137,8 @@ def release_tags() -> Dict[str, str]:
     url = f"https://github.com/{RELEASE['repository']}"
     command = ["git", "-c", "credential.helper=", "ls-remote", "--tags", url]
     try:
-        answer = subprocess.run(command, capture_output=True, text=True, timeout=30, check=False)
+        answer = subprocess.run(command, capture_output=True, text=True, timeout=30, check=False, stdin=subprocess.DEVNULL,
+                                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})  # never wait for a password
     except (subprocess.TimeoutExpired, UnicodeDecodeError):
         raise OSError("no answer") from None
     if answer.returncode:
