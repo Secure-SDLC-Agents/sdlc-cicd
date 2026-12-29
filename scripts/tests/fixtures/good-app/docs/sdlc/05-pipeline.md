@@ -1,12 +1,12 @@
 # Pipeline: parcel-tracker
 
-A pull request runs the shared guardrails (`ci.yml`). After the merge they run again on main. Only when they pass, `ci.yml` calls `deploy.yml`, which builds one image and brings the same digest to staging and then to production. One deployment runs at a time.
+A pull request runs the shared guardrails (`ci.yml`). After the merge they run again on main. Only when they pass, and main has no newer commit, `ci.yml` calls `deploy.yml`, which builds one image and brings the same digest to staging and then to production. One deployment runs at a time.
 
 ## Environments
 
 | Environment | Who approves | Signs in as | What starts it |
 |---|---|---|---|
-| build | Nobody: only the branch main can use it | A role that can push to one registry | A push to main whose checks passed |
+| build | Nobody: only the branch main can use it | A role that can push to one registry | A push to main whose checks passed, if it is still the newest commit |
 | staging | Nobody: only the branch main can use it | A role that can start one SSM document on the staging machine | A finished build |
 | production | A maintainer, as required reviewer on GitHub | A role that can start one SSM document on the production machine | A healthy staging |
 
