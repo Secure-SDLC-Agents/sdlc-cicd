@@ -1,0 +1,51 @@
+# Forms that workflow files use. scripts/compare_with_pyyaml.py starts its random documents here.
+name: "Forms: a \"test\" \u00e9"
+on:
+  pull_request:
+    types: [opened, synchronize,
+      reopened]
+    branches: ['main', "release/**"]
+  schedule:
+  - cron: '17 3 * * 1'   # a comment
+  workflow_dispatch: {}
+env: {A: 1, "B": 'it''s', C: [x, {d: e}], F: }
+jobs:
+  one:
+    if: github.event_name == 'push' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: |
+          echo "a: b"
+
+          echo '#x'   # text
+      - name: folded
+        run: >-
+          first
+          second
+
+          third
+            more
+          fourth
+      -   name: keep
+          run: |+
+            end
+
+      - - nested
+        - list
+      -
+        uses: a/b@c # v1
+      - run: >
+          text
+
+
+    needs: [
+      a,
+      b,
+    ]
+  two:
+    uses: ./.github/workflows/x.yml
+    with:
+      empty:
+      url: https://example.com/a#b
+      time: 12:30

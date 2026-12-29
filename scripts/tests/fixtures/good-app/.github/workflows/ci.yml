@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    permissions:
+      contents: read
+      security-events: write
+    uses: Secure-SDLC-Agents/sdlc-guardrails/.github/workflows/scan.yml@6bd7332c45fe37ad6329f8f6557ca6b2e17bdcff # v0.1.0
+
+  node-quality:
+    permissions:
+      contents: read
+    uses: Secure-SDLC-Agents/sdlc-guardrails/.github/workflows/node-quality.yml@6bd7332c45fe37ad6329f8f6557ca6b2e17bdcff # v0.1.0

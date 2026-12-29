@@ -35,6 +35,13 @@ jobs:
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" # zizmor: ignore[adhoc-packages]
       - name: Validate manifest, agents, skills and commands
         run: claude plugin validate --strict .
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install PyYAML (pinned by hash, wheels only)
+        run: python -m pip install --require-hashes --no-deps --only-binary ':all:' -r scripts/requirements-ci.txt
+      - name: The workflow reader and PyYAML read real and random files the same way
+        run: python scripts/compare_with_pyyaml.py --fuzz 30000 --seed 1 .github/workflows/*.yml .github/dependabot.yml scripts/tests/fixtures/yaml/*.yml scripts/tests/fixtures/good-app/.github/workflows/*.yml
 
   scripts:
     name: Helper script tests

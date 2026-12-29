@@ -1,0 +1,22 @@
+schema: sdlc-profile/v1
+app:
+  name: parcel-tracker
+  description: Customers follow their parcels
+  type: [api]
+repository:
+  visibility: public
+stack:
+  language: typescript
+hosting:
+  cloud: aws
+  runtime: ec2-docker-compose
+  environments: [staging, prod]
+exposure: internet
+data:
+  classification: confidential
+  pii: true
+  payments: false
+  health: false
+ai:
+  uses_llm: false
+assurance_level: standard
