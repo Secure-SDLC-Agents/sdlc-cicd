@@ -1,18 +1,22 @@
 {
-  "name": "example",
-  "displayName": "SDLC Agents: example",
+  "name": "cicd",
+  "displayName": "SDLC Agents: CI/CD",
   "version": "0.1.0",
-  "description": "Template for SDLC Agents plugins. Replace with the agent's mission in one sentence.",
+  "description": "Sets up CI that calls the shared guardrails, proves that nothing skips them, and reviews how workflows deploy: credentials, environments and approvals.",
   "author": {
     "name": "SDLC Agents maintainers"
   },
-  "homepage": "https://github.com/Secure-SDLC-Agents/sdlc-example",
-  "repository": "https://github.com/Secure-SDLC-Agents/sdlc-example",
+  "homepage": "https://github.com/Secure-SDLC-Agents/sdlc-cicd",
+  "repository": "https://github.com/Secure-SDLC-Agents/sdlc-cicd",
   "license": "Apache-2.0",
   "keywords": [
     "sdlc",
-    "devsecops",
-    "template"
+    "ci-cd",
+    "github-actions",
+    "oidc",
+    "deployment",
+    "supply-chain",
+    "security"
   ],
   "engines": {
     "claude-code": ">=2.1.334"
