@@ -1,9 +1,8 @@
 name: deploy
 
-# Every change on main is built once. Staging and production get the same image, named by its digest.
+# ci.yml calls this after its checks passed on main. The image is built once. Staging and production get the same digest.
 on:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions: {}
 

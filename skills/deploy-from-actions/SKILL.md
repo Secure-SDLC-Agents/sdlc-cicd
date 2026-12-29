@@ -10,10 +10,22 @@ Goal: only reviewed and tested code reaches production, with a role that lives f
 
 ## One build, then the same version everywhere
 
-1. A push to the default branch builds the image **once** and pushes it.
+1. After the checks passed on the default branch, the image is built **once** and pushed.
 2. Every later job gets the **digest** (`name@sha256:...`) as an output of the build job. A tag such as `latest` can point to another image a minute later.
 3. Staging, then a check that the service is healthy, then production: `needs: [build, staging]`.
 4. The deploy script refuses an image without a digest.
+
+Two workflows that both start on a push do not wait for each other: a commit that fails its tests is deployed anyway. Let the workflow with the checks call the deployment (`on: workflow_call` in `deploy.yml`):
+
+```yaml
+  deploy:
+    if: github.event_name == 'push'
+    needs: [scan, node-quality]
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+```
 
 A manual start is useful for going back. It may choose only a version that was already deployed, never any branch or image.
 
@@ -70,10 +82,11 @@ The trust policy of the role decides who gets it. With an environment, the subje
 
 - Start a fixed SSM document with the digest as its only parameter. `AWS-RunShellScript` with a command from the workflow gives the role a shell on the machine.
 - No open SSH port and no SSH key in GitHub.
-- Wait for the result (`aws ssm wait command-executed`). Without it the job is green before the deployment ends.
+- Wait for the result. Without it the job is green before the deployment ends. `aws ssm wait command-executed` gives up after 100 seconds; ask `aws ssm get-command-invocation` until the status is final, for longer than the health check and the way back together.
+- After the machine went back to the old version by itself, the document must end with an error. Otherwise a bad version passes staging.
 
 ## Going back
 
 - The document names how the version before comes back, who does it, and how long it takes. Try it once before you need it.
-- Run the production job of the last good run again, or deploy its digest.
+- Run the production job of the last good run again, or deploy its digest. GitHub allows a new run of an old job for 30 days. A run that waits for an approval blocks the others of the same `concurrency` group: reject it first.
 - A database change must work with the version before too. Otherwise there is no way back.

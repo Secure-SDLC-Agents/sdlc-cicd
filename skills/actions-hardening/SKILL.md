@@ -46,6 +46,7 @@ The same is true for `actions/github-script`, and for outputs of a job that read
 - Pin each action and each called workflow to a full commit, with the version as a comment, so that Dependabot or Renovate can update it.
 - A commit of a fork also works under the name of the original repository. Compare the commit with the tag of the release: `cicd-check --online` does that for the guardrails.
 - Pin container images by digest, and tools by version.
+- For an action of the same repository, `$/path` always means the commit that runs. `./path` means whatever lies in the folder at that moment, so an earlier step can replace it. actionlint 1.7.12 refuses `$/`; until the guardrails have a version that knows it, use `./` after a checkout of the same commit.
 
 ## Secrets
 
@@ -69,5 +70,6 @@ The same is true for `actions/github-script`, and for outputs of a job that read
 ## Other habits
 
 - `timeout-minutes` on each job. `concurrency` for deployments, without `cancel-in-progress`.
+- For checks, cancel only old runs of the same pull request. A group with `github.ref` also cancels the checks of the commit before on the default branch. Use `github.event.pull_request.number || github.sha`.
 - No runner of your own for a public repository: a pull request could run code on it.
 - `continue-on-error` on a security check makes it a decoration.
