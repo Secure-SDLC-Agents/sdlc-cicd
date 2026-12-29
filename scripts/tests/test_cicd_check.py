@@ -147,7 +147,7 @@ class DeploymentTests(PipelineTest):
     def test_sign_in_through_an_action_of_the_project_or_a_command(self):
         action = "runs:\n  using: composite\n  steps:\n    - uses: aws-actions/configure-aws-credentials@" + "a" * 40 + "\n"
         self.write(".github/actions/cloud/action.yml", action)
-        for step in ("uses: ./.github/actions/cloud", "run: az login --federated-token x"):
+        for step in ("uses: ./.github/actions/cloud", "uses: $/.github/actions/cloud/", "run: az login --federated-token x"):
             with self.subTest(step):
                 self.write(".github/workflows/x.yml", f"on: push\njobs:\n  a:\n    steps:\n      - {step}\n")
                 self.assertIn("names no environment", self.problems("CICD-020")[0])

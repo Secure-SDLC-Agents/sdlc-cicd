@@ -8,7 +8,8 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A new commit stops the old checks of its pull request. On main each commit has a group of its own.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -22,3 +23,11 @@ jobs:
     permissions:
       contents: read
     uses: Secure-SDLC-Agents/sdlc-guardrails/.github/workflows/node-quality.yml@6bd7332c45fe37ad6329f8f6557ca6b2e17bdcff # v0.1.0
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: [scan, node-quality]
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

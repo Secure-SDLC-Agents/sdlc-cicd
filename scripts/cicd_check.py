@@ -185,7 +185,7 @@ def signs_in(steps: Any, actions: Set[str]) -> bool:
     for step in steps if isinstance(steps, list) else []:
         if not isinstance(step, dict):
             continue
-        uses = str(step.get("uses", "")).partition("@")[0].casefold()
+        uses = re.sub(r"^\$/", "./", str(step.get("uses", "")).partition("@")[0].casefold())  # both name this repository
         if uses in SIGN_IN or uses.rstrip("/") in actions or SIGN_IN_COMMAND.search(str(step.get("run", ""))):
             return True
     return False

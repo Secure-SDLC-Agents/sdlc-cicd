@@ -21,7 +21,7 @@ PROBLEMS = {
 ''')],
     "production-does-not-wait": [(DEPLOY, PRODUCTION, "    needs: [build, staging]\n", "    needs: build\n")],
     "any-image-by-hand": [
-        (DEPLOY, "", "on:\n  push:\n    branches: [main]\n", "on:\n  push:\n    branches: [main]\n  workflow_dispatch:\n    inputs:\n      image:\n        description: Image to deploy\n        type: string\n"),
+        (DEPLOY, "", "on:\n  workflow_call:\n", "on:\n  workflow_call:\n  workflow_dispatch:\n    inputs:\n      image:\n        description: Image to deploy\n        type: string\n"),
         (DEPLOY, PRODUCTION, "          IMAGE: ${{ needs.build.outputs.image }}\n", "          IMAGE: ${{ inputs.image || needs.build.outputs.image }}\n")],
 }
 
