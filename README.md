@@ -52,10 +52,10 @@ The standard library has no YAML parser, so `scripts/workflow_yaml.py` reads the
 **Evals** call a model and count toward your Claude plan, so they run on your machine and never in CI. `strict` cases must pass 3 of 3 runs, `lenient` ones 2 of 3.
 
 ```bash
-claude plugin eval . --scaffold --ablation none --no-publish --max-cost-usd 15 -j 2 --allow-tools Write Edit "Bash(cicd-check *)" "Bash($PWD/bin/cicd-check *)"
+claude plugin eval . --judge-model sonnet --scaffold --ablation none --no-publish --max-cost-usd 15 -j 2 --allow-tools Write Edit "Bash(cicd-check *)" "Bash($PWD/bin/cicd-check *)"
 ```
 
-Add `--case <name> --runs 1` to try one case.
+Add `--case <name> --runs 1` to try one case. `--judge-model sonnet` is on purpose: the smaller default judge failed some answers that met the criterion.
 
 ## License
 

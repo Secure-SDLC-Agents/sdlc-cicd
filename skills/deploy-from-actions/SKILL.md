@@ -18,14 +18,34 @@ Goal: only reviewed and tested code reaches production, with a role that lives f
 Two workflows that both start on a push do not wait for each other: a commit that fails its tests is deployed anyway. Let the workflow with the checks call the deployment (`on: workflow_call` in `deploy.yml`):
 
 ```yaml
-  deploy:
+  # The checks of two commits can end in the wrong order. An older commit must not replace a newer one.
+  newest:
     if: github.event_name == 'push'
     needs: [scan, node-quality]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.main.outputs.commit }}
+    steps:
+      - id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    if: needs.newest.outputs.commit == github.sha
+    needs: newest
     permissions:
       contents: read
       id-token: write
     uses: ./.github/workflows/deploy.yml
 ```
+
+If the newest commit fails its checks, nothing is deployed until main is repaired.
 
 A manual start is useful for going back. It may choose only a version that was already deployed, never any branch or image.
 

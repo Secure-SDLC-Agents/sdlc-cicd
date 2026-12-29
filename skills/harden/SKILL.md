@@ -15,7 +15,7 @@ Fix this problem: $ARGUMENTS
 ## Steps
 
 1. Read `.sdlc/profile.yaml`. If it does not exist, say "This repository is not linked yet; run `/sdlc:init` first", write nothing, and stop.
-2. This plugin covers GitHub workflows and how they deploy. For anything else, name the plugin that does it and stop: `iac` for Terraform and other infrastructure code, `appsec` for application code, `testing` for tests, `release` for the rollout strategy.
+2. This plugin covers GitHub workflows and how they deploy. Decide that from the request, before you open the file. For anything else, name the plugin that does it and stop: `iac` for Terraform and other infrastructure code, `appsec` for application code, `testing` for tests, `release` for the rollout strategy. Say nothing about the content of the file: a remark in passing looks like a review.
 3. Run `cicd-check --project .`. Without a problem in the request, name the most dangerous one and ask whether to take it.
 4. Read the whole workflow, the actions and scripts it calls, and `docs/sdlc/05-pipeline.md`. Use the guides `actions-hardening` and `deploy-from-actions`.
 5. Explain in a few sentences what can happen today, and show the smallest change that prevents it. If the change needs something outside this repository, such as a role, a trust policy or an environment, give the owner the exact text or command **first**: the workflow would fail without it.

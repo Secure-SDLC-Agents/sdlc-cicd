@@ -24,9 +24,27 @@ jobs:
       contents: read
     uses: Secure-SDLC-Agents/sdlc-guardrails/.github/workflows/node-quality.yml@6bd7332c45fe37ad6329f8f6557ca6b2e17bdcff # v0.1.0
 
-  deploy:
+  # The checks of two commits can end in the wrong order. An older commit must not replace a newer one.
+  newest:
     if: github.event_name == 'push'
     needs: [scan, node-quality]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.main.outputs.commit }}
+    steps:
+      - id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    if: needs.newest.outputs.commit == github.sha
+    needs: newest
     permissions:
       contents: read
       id-token: write
