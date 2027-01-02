@@ -24,6 +24,8 @@ Needs Claude Code 2.1.334 or later, Python 3.9 or later, and an app that is link
 claude plugin install cicd@sdlc-hub --scope project
 ```
 
+`sdlc` 0.1.0 does not have CICD-010 and CICD-020 in its catalog yet, so its gate does not list them. Until a later version of `sdlc` does, run `cicd-check` to see their result.
+
 ## Helper
 
 `cicd-check [--online]` is a Python script without dependencies. It reads `.github/` and `docs/sdlc/05-pipeline.md`, decides CICD-010 and CICD-020, and prints JSON. Exit code 0: pass, 1: fail, 2: the app is not linked or a file cannot be used. `--online` asks GitHub for the public release tags of the guardrails, without signing in.
